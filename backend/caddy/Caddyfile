@@ -1,0 +1,4 @@
+{$PUBLIC_API_DOMAIN:localhost} {
+    encode gzip zstd
+    reverse_proxy gateway-service:8080
+}

@@ -16,6 +16,7 @@ services:
     environment:
       - TZ=${TZ:-America/Santiago}
       - SPRING_PROFILES_ACTIVE=docker
+      - JAVA_TOOL_OPTIONS=${JAVA_OPTS_EUREKA:--Xms64m -Xmx160m -XX:+UseSerialGC}
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:8761/actuator/health || exit 1"]
       interval: 15s
@@ -38,6 +39,7 @@ services:
     environment:
       - TZ=${TZ:-America/Santiago}
       - SPRING_PROFILES_ACTIVE=docker
+      - JAVA_TOOL_OPTIONS=${JAVA_OPTS_GATEWAY:--Xms64m -Xmx192m -XX:+UseSerialGC}
       - EUREKA_URL=${EUREKA_URL:-http://eureka-server:8761/eureka/}
       - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-*}
     healthcheck:
@@ -66,6 +68,7 @@ services:
       - TZ=${TZ:-America/Santiago}
       - SPRING_PROFILES_ACTIVE=docker
       - EUREKA_URL=${EUREKA_URL:-http://eureka-server:8761/eureka/}
+      - JAVA_TOOL_OPTIONS=${JAVA_OPTS_MS:--Xms64m -Xmx256m -XX:+UseSerialGC}
       - ORACLE_URL=jdbc:oracle:thin:@${ORACLE_TNS_ALIAS:?Debes definir ORACLE_TNS_ALIAS en backend/.env}?TNS_ADMIN=/app/wallet
       - ORACLE_USER=${ORACLE_USUARIO_USER:-ELVOLCAN_USUARIO}
       - ORACLE_PASSWORD=${ORACLE_USUARIO_PASSWORD:?Debes definir ORACLE_USUARIO_PASSWORD en backend/.env}
@@ -91,6 +94,7 @@ services:
       - TZ=${TZ:-America/Santiago}
       - SPRING_PROFILES_ACTIVE=docker
       - EUREKA_URL=${EUREKA_URL:-http://eureka-server:8761/eureka/}
+      - JAVA_TOOL_OPTIONS=${JAVA_OPTS_MS:--Xms64m -Xmx256m -XX:+UseSerialGC}
       - MONGO_URI=${MONGO_URI:?Debes definir MONGO_URI de MongoDB Atlas en backend/.env}
       - MONGO_DB=${MONGO_DB:-el_volcan_db}
       - JWT_SECRET=${JWT_SECRET:-ElVolcanSecretKeyParaAutenticacionMicroserviciosJWT2026Segura123456}
@@ -115,6 +119,7 @@ services:
       - TZ=${TZ:-America/Santiago}
       - SPRING_PROFILES_ACTIVE=docker
       - EUREKA_URL=${EUREKA_URL:-http://eureka-server:8761/eureka/}
+      - JAVA_TOOL_OPTIONS=${JAVA_OPTS_MS:--Xms64m -Xmx256m -XX:+UseSerialGC}
       - ORACLE_URL=jdbc:oracle:thin:@${ORACLE_TNS_ALIAS:?Debes definir ORACLE_TNS_ALIAS en backend/.env}?TNS_ADMIN=/app/wallet
       - ORACLE_USER=${ORACLE_INVENTARIO_USER:-ELVOLCAN_INVENTARIO}
       - ORACLE_PASSWORD=${ORACLE_INVENTARIO_PASSWORD:?Debes definir ORACLE_INVENTARIO_PASSWORD en backend/.env}
@@ -142,6 +147,7 @@ services:
       - TZ=${TZ:-America/Santiago}
       - SPRING_PROFILES_ACTIVE=docker
       - EUREKA_URL=${EUREKA_URL:-http://eureka-server:8761/eureka/}
+      - JAVA_TOOL_OPTIONS=${JAVA_OPTS_MS:--Xms64m -Xmx256m -XX:+UseSerialGC}
       - MONGO_URI=${MONGO_URI:?Debes definir MONGO_URI de MongoDB Atlas en backend/.env}
       - MONGO_DB=${MONGO_DB:-el_volcan_db}
       - JWT_SECRET=${JWT_SECRET:-ElVolcanSecretKeyParaAutenticacionMicroserviciosJWT2026Segura123456}
@@ -167,6 +173,7 @@ services:
       - TZ=${TZ:-America/Santiago}
       - SPRING_PROFILES_ACTIVE=docker
       - EUREKA_URL=${EUREKA_URL:-http://eureka-server:8761/eureka/}
+      - JAVA_TOOL_OPTIONS=${JAVA_OPTS_MS:--Xms64m -Xmx256m -XX:+UseSerialGC}
       - MONGO_URI=${MONGO_URI:?Debes definir MONGO_URI de MongoDB Atlas en backend/.env}
       - MONGO_DB=${MONGO_DB:-el_volcan_db}
       - JWT_SECRET=${JWT_SECRET:-ElVolcanSecretKeyParaAutenticacionMicroserviciosJWT2026Segura123456}
@@ -194,6 +201,7 @@ services:
       - TZ=${TZ:-America/Santiago}
       - SPRING_PROFILES_ACTIVE=docker
       - EUREKA_URL=${EUREKA_URL:-http://eureka-server:8761/eureka/}
+      - JAVA_TOOL_OPTIONS=${JAVA_OPTS_MS:--Xms64m -Xmx256m -XX:+UseSerialGC}
       - ORACLE_URL=jdbc:oracle:thin:@${ORACLE_TNS_ALIAS:?Debes definir ORACLE_TNS_ALIAS en backend/.env}?TNS_ADMIN=/app/wallet
       - ORACLE_USER=${ORACLE_PAGO_USER:-ELVOLCAN_PAGO}
       - ORACLE_PASSWORD=${ORACLE_PAGO_PASSWORD:?Debes definir ORACLE_PAGO_PASSWORD en backend/.env}
@@ -212,6 +220,33 @@ services:
       - elvolcan-net
     restart: unless-stopped
 
+  # ==================== REVERSE PROXY HTTPS AUTOMÁTICO (PERFIL OCI/PRODUCCIÓN) ====================
+  # Solo se levanta cuando ejecutas: docker compose --profile https up -d --build
+  caddy:
+    image: caddy:2-alpine
+    container_name: elvolcan-caddy
+    profiles:
+      - https
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - "PUBLIC_API_DOMAIN=${PUBLIC_API_DOMAIN:-localhost}"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      gateway-service:
+        condition: service_started
+    networks:
+      - elvolcan-net
+    restart: unless-stopped
+
 networks:
   elvolcan-net:
     driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:
