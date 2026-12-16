@@ -3,6 +3,7 @@ export function AccionesUsuarioNav({
   alIrA,
   alCerrarSesion,
   esMovil = false,
+  sinSeparador = false,
 }) {
   const nombreVisible = usuario
     ? `${usuario.nombres || usuario.nombre || ''} ${usuario.apellidos || ''}`.trim()
@@ -47,7 +48,11 @@ export function AccionesUsuarioNav({
   }
 
   return (
-    <div className="flex items-center gap-2 border-l border-white/15 pl-3">
+    <div
+      className={`flex items-center gap-2 ${
+        sinSeparador ? '' : 'border-l border-white/15 pl-3'
+      }`}
+    >
       {usuario ? (
         <div className="flex items-center gap-2">
           <span

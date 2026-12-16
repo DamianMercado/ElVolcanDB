@@ -20,7 +20,7 @@ export function BannerAlerta({
   } else if (esExito && !esClaro) {
     estiloActivo = 'border-emerald-400/50 bg-emerald-500/15 text-emerald-100'
   } else if (esExito && esClaro) {
-    estiloActivo = 'border-teal-200 bg-teal-50 text-teal-900'
+    estiloActivo = 'border-emerald-300 bg-emerald-50 text-emerald-900'
   } else if (esInfo) {
     estiloActivo = 'border-sky-300 bg-sky-50 text-sky-900'
   }

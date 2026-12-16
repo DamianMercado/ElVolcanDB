@@ -1,14 +1,10 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useFormulario } from '../hooks/useFormulario.js'
 import { RecuperarClaveServicio } from '../service/sesionService.js'
 import { Campo } from '../components/ui/Campo.jsx'
 import { BannerAlerta } from '../components/ui/BannerAlerta.jsx'
-import {
-  EsqueletoFormularioAutenticacion,
-  EsqueletoProceso,
-  useEsperaEsqueleto,
-} from '../components/ui/Esqueleto.jsx'
+import { EsqueletoProceso } from '../components/ui/Esqueleto.jsx'
 
 const PATRON_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const LONGITUD_MINIMA_CLAVE = 6
@@ -24,7 +20,16 @@ export function RecuperarContrasena() {
   const { valores, cambiar, reiniciar } = useFormulario(VALORES_INICIALES)
   const [alerta, setAlerta] = useState({ mensaje: '', tipo: '' })
   const [procesando, setProcesando] = useState(false)
-  const cargandoVista = useEsperaEsqueleto()
+  const [claveRestablecida, setClaveRestablecida] = useState(false)
+  const redireccionRef = useRef(null)
+
+  useEffect(() => {
+    return () => {
+      if (redireccionRef.current) {
+        clearTimeout(redireccionRef.current)
+      }
+    }
+  }, [])
 
   const enviarFormulario = async (e) => {
     e.preventDefault()
@@ -57,21 +62,21 @@ export function RecuperarContrasena() {
 
     setProcesando(true)
     try {
-      const resultado = await RecuperarClaveServicio({
+      await RecuperarClaveServicio({
         email: emailTrim,
         nuevaPassword: valores.nuevaPassword,
       })
 
-      setAlerta({
-        mensaje:
-          resultado?.mensaje ||
-          '¡Contraseña restablecida con éxito! Redirigiendo al inicio de sesión...',
-        tipo: 'exito',
-      })
+      setClaveRestablecida(true)
       reiniciar(VALORES_INICIALES)
 
-      setTimeout(() => {
-        navigate('/login')
+      redireccionRef.current = setTimeout(() => {
+        navigate('/login', {
+          state: {
+            mensajeExito:
+              '¡Contraseña restablecida con éxito! Ya puedes iniciar sesión.',
+          },
+        })
       }, 1500)
     } catch (err) {
       setAlerta({
@@ -100,76 +105,112 @@ export function RecuperarContrasena() {
           </p>
         </div>
 
-        {cargandoVista ? (
-          <EsqueletoFormularioAutenticacion filas={3} />
-        ) : (
-          <form onSubmit={enviarFormulario} className="flex flex-col gap-4">
-            <BannerAlerta mensaje={alerta.mensaje} tipo={alerta.tipo} />
+        <form onSubmit={enviarFormulario} className="flex flex-col gap-4">
+          <BannerAlerta mensaje={alerta.mensaje} tipo={alerta.tipo} />
 
-            <Campo
-              id="recuperar-email"
-              name="email"
-              type="email"
-              etiqueta="Correo Electrónico Registrado"
-              value={valores.email}
-              onChange={cambiar}
-              placeholder="tu@correo.com"
+          <Campo
+            id="recuperar-email"
+            name="email"
+            type="email"
+            etiqueta="Correo Electrónico Registrado"
+            value={valores.email}
+            onChange={cambiar}
+            placeholder="tu@correo.com"
+            variante="oscuro"
+            required
+          />
+
+          <Campo
+            id="recuperar-nueva-clave"
+            name="nuevaPassword"
+            type="password"
+            etiqueta="Nueva Contraseña"
+            value={valores.nuevaPassword}
+            onChange={cambiar}
+            placeholder="Mínimo 6 caracteres"
+            variante="oscuro"
+            required
+          />
+
+          <Campo
+            id="recuperar-confirmar-clave"
+            name="confirmarPassword"
+            type="password"
+            etiqueta="Confirmar Nueva Contraseña"
+            value={valores.confirmarPassword}
+            onChange={cambiar}
+            placeholder="Repite tu nueva contraseña"
+            variante="oscuro"
+            required
+          />
+
+          {procesando && (
+            <EsqueletoProceso
+              etiqueta="Actualizando contraseña de acceso..."
               variante="oscuro"
-              required
             />
+          )}
 
-            <Campo
-              id="recuperar-nueva-clave"
-              name="nuevaPassword"
-              type="password"
-              etiqueta="Nueva Contraseña"
-              value={valores.nuevaPassword}
-              onChange={cambiar}
-              placeholder="Mínimo 6 caracteres"
-              variante="oscuro"
-              required
-            />
-
-            <Campo
-              id="recuperar-confirmar-clave"
-              name="confirmarPassword"
-              type="password"
-              etiqueta="Confirmar Nueva Contraseña"
-              value={valores.confirmarPassword}
-              onChange={cambiar}
-              placeholder="Repite tu nueva contraseña"
-              variante="oscuro"
-              required
-            />
-
-            {procesando && (
-              <EsqueletoProceso
-                etiqueta="Actualizando contraseña de acceso..."
-                variante="oscuro"
-              />
-            )}
-
-            <button
-              type="submit"
-              disabled={procesando}
-              className="mt-2 w-full cursor-pointer rounded-xl bg-[#FF4500] py-3 text-sm font-bold text-white shadow-lg transition hover:bg-[#e03d00] disabled:opacity-60"
+          {claveRestablecida && (
+            <div
+              role="status"
+              className="flex items-center gap-3 rounded-xl border border-emerald-400/45 bg-emerald-500/15 px-4 py-3 text-emerald-100"
             >
-              {procesando
-                ? 'Actualizando contraseña...'
-                : 'Restablecer Contraseña'}
-            </button>
-
-            <div className="mt-2 border-t border-white/10 pt-4 text-center text-xs text-white/75">
-              ¿Recordaste tu contraseña?{' '}
-              <Link
-                to="/login"
-                className="font-semibold text-[#00A8E8] no-underline hover:underline"
+              <span
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white shadow-sm"
+                aria-hidden="true"
               >
-                Volver a Iniciar Sesión
-              </Link>
+                <svg
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={3}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+              </span>
+              <div className="min-w-0">
+                <p className="m-0 text-sm font-bold text-white">
+                  ¡Contraseña restablecida con éxito!
+                </p>
+                <p className="m-0 text-xs text-emerald-200/90">
+                  Redirigiendo al inicio de sesión...
+                </p>
+              </div>
             </div>
-          </form>
-        )}
+          )}
+
+          <button
+            type="submit"
+            disabled={procesando || claveRestablecida}
+            className={`mt-2 w-full cursor-pointer rounded-xl py-3 text-sm font-bold text-white shadow-lg transition disabled:cursor-not-allowed disabled:opacity-75 ${
+              claveRestablecida
+                ? 'bg-emerald-600'
+                : 'bg-[#FF4500] hover:bg-[#e03d00]'
+            }`}
+          >
+            {procesando
+              ? 'Actualizando contraseña...'
+              : claveRestablecida
+                ? 'Contraseña restablecida'
+                : 'Restablecer Contraseña'}
+          </button>
+
+          <div className="mt-2 border-t border-white/10 pt-4 text-center text-xs text-white/75">
+            ¿Recordaste tu contraseña?{' '}
+            <Link
+              to="/login"
+              className="font-semibold text-[#00A8E8] no-underline hover:underline"
+            >
+              Volver a Iniciar Sesión
+            </Link>
+          </div>
+        </form>
       </div>
     </main>
   )

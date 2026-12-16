@@ -7,6 +7,7 @@ import {
 import {
   fechaDeHoy,
   formatearFechaChile,
+  formatearFechaHoraChile,
   formatearHoraChile,
 } from '../utils/formato'
 
@@ -78,6 +79,7 @@ export const normalizarVenta = (v) => {
     zonaHoraria: v.zonaHoraria || 'America/Santiago',
     fecha: fechaFuente ? formatearFechaChile(fechaFuente, fechaDeHoy()) : fechaDeHoy(),
     hora: fechaFuente ? formatearHoraChile(fechaFuente) : '',
+    fechaHoraChile: fechaFuente ? formatearFechaHoraChile(fechaFuente) : '',
     codigoTransaccion: v.codigoTransaccion || null,
     codigoAutorizacion: v.codigoAutorizacion || null,
   }
@@ -99,7 +101,9 @@ export async function ListarPedidosServicio() {
     )
   }
 
-  return datos.map(normalizarVenta)
+  return datos
+    .map(normalizarVenta)
+    .sort((a, b) => Number(b.id || 0) - Number(a.id || 0))
 }
 
 export const obtenerPedidos = ListarPedidosServicio
@@ -196,7 +200,9 @@ export async function obtenerPedidosPorUsuario(idUsuario) {
     )
   }
 
-  return datos.map(normalizarVenta)
+  return datos
+    .map(normalizarVenta)
+    .sort((a, b) => Number(b.id || 0) - Number(a.id || 0))
 }
 
 export async function obtenerPedidosPorRepartidor(nombreRepartidor) {
@@ -218,7 +224,9 @@ export async function obtenerPedidosPorRepartidor(nombreRepartidor) {
     )
   }
 
-  return datos.map(normalizarVenta)
+  return datos
+    .map(normalizarVenta)
+    .sort((a, b) => Number(b.id || 0) - Number(a.id || 0))
 }
 
 export async function crearNuevoPedido(datos) {

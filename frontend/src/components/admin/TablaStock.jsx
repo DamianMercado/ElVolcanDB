@@ -1,18 +1,22 @@
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { estadoStock, formatearPesos } from '../../utils/formato.js'
 import { InsigniaEstado } from '../ui/InsigniaEstado.jsx'
 
-const obtenerVarianteEstado = (estado) => {
-  const norm = estado.toLowerCase()
-  if (norm === 'ok') return 'stock-ok'
-  if (norm === 'bajo') return 'stock-bajo'
-  return 'stock-critico'
-}
-
-export function TablaStock({ productos, solicitudes, alSolicitar }) {
-  const yaSolicitados = solicitudes
-    .filter((s) => s.estado === 'Pendiente')
-    .map((s) => s.codigo)
+export function TablaStock({
+  productos = [],
+  solicitudes = [],
+  alSolicitar,
+}) {
+  const yaSolicitados = useMemo(
+    () =>
+      new Set(
+        solicitudes
+          .filter((s) => s.estado === 'Pendiente')
+          .map((s) => s.codigo)
+      ),
+    [solicitudes]
+  )
 
   return (
     <div className="overflow-x-auto">
@@ -35,7 +39,7 @@ export function TablaStock({ productos, solicitudes, alSolicitar }) {
             const estado = estadoStock(producto)
             return (
               <tr
-                key={producto.codigo}
+                key={producto.id ?? producto.codigo}
                 className="border-b border-[#eef2f7] hover:bg-slate-50/70"
               >
                 <td className="px-3 py-2.5 font-mono text-xs font-semibold text-[#1d3963]">
@@ -54,10 +58,8 @@ export function TablaStock({ productos, solicitudes, alSolicitar }) {
                   {producto.minimo}
                 </td>
                 <td className="px-3 py-2.5">
-                  <InsigniaEstado variante={obtenerVarianteEstado(estado)}>
-                    {estado}
-                  </InsigniaEstado>
-                  {yaSolicitados.includes(producto.codigo) && (
+                  <InsigniaEstado estado={estado} />
+                  {yaSolicitados.has(producto.codigo) && (
                     <InsigniaEstado variante="solicitado" className="ml-1.5">
                       Solicitado
                     </InsigniaEstado>
@@ -87,6 +89,16 @@ export function TablaStock({ productos, solicitudes, alSolicitar }) {
               </tr>
             )
           })}
+          {productos.length === 0 && (
+            <tr>
+              <td
+                colSpan={7}
+                className="py-6 text-center text-sm text-[#7a8696]"
+              >
+                No hay productos que coincidan con el filtro seleccionado.
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
     </div>

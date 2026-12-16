@@ -87,7 +87,7 @@ describe("Pruebas Unitarias - Comportamiento de Componentes y Manipulación del 
     expect(screen.getAllByText("Ingresar").length).toBeGreaterThan(0);
   });
 
-  it("13b. Navbar: Muestra 'Reparto' solo para rol repartidor y oculta 'Seguimiento' para admin y repartidor", () => {
+  it("13b. Navbar: Aísla al rol admin (solo usuario y cerrar sesión) y al rol repartidor (solo 'Reparto'), ocultando 'Seguimiento' y enlaces de tienda", () => {
     guardarSesion({
       nombres: "Andrea",
       apellidos: "Muñoz",
@@ -103,11 +103,15 @@ describe("Pruebas Unitarias - Comportamiento de Componentes y Manipulación del 
       </CarritoProvider>
     );
 
+    expect(screen.getByText("Andrea Muñoz")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cerrar sesión" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /El Volcán/i })).toHaveAttribute("href", "/administradora");
     expect(screen.queryByRole("button", { name: /^Seguimiento/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Reparto/i })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Inicio" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Productos" })).toBeInTheDocument();
-    expect(screen.getAllByTitle("Ver resumen y pagar pedido").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: "Inicio" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Productos" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Panel Admin" })).not.toBeInTheDocument();
+    expect(screen.queryByTitle("Ver resumen y pagar pedido")).not.toBeInTheDocument();
     unmount();
 
     guardarSesion({
@@ -657,7 +661,7 @@ describe("Pruebas Unitarias - Comportamiento de Componentes y Manipulación del 
                 <Route path="/pedido" element={<div>Vista Pedido</div>} />
                 <Route path="/pago" element={<div>Vista Pago</div>} />
               </Route>
-              <Route element={<RutaPrivada roles={["repartidor", "admin"]} />}>
+              <Route element={<RutaPrivada roles={["repartidor"]} />}>
                 <Route path="/repartidor" element={<div>Vista Reparto Exclusiva</div>} />
               </Route>
             </Routes>

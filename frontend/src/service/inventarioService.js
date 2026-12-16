@@ -130,7 +130,9 @@ export async function ListarRepartidores() {
       .slice(0, 2)
       .toUpperCase()
     return {
+      id: u.id,
       nombre: nombreCompleto,
+      comuna: u.comuna || '',
       ruta: u.direccion
         ? u.direccion.split(' ').slice(0, 2).join(' ')
         : 'Ruta Asignada',

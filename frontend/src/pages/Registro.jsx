@@ -1,16 +1,10 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useFormulario } from '../hooks/useFormulario.js'
 import { RegistrarCuenta } from '../service/sesionService.js'
-import { useSesion } from '../context/Sesion.jsx'
-import { rutaSegunRol } from '../utils/token.js'
 import { Campo } from '../components/ui/Campo.jsx'
 import { BannerAlerta } from '../components/ui/BannerAlerta.jsx'
-import {
-  EsqueletoFormularioAutenticacion,
-  EsqueletoProceso,
-  useEsperaEsqueleto,
-} from '../components/ui/Esqueleto.jsx'
+import { EsqueletoProceso } from '../components/ui/Esqueleto.jsx'
 
 const PATRON_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const LONGITUD_MINIMA_CLAVE = 6
@@ -30,11 +24,19 @@ const VALORES_INICIALES = {
 
 export function Registro() {
   const navigate = useNavigate()
-  const { iniciar } = useSesion()
   const { valores, cambiar, reiniciar } = useFormulario(VALORES_INICIALES)
   const [alerta, setAlerta] = useState({ mensaje: '', tipo: '' })
   const [cargando, setCargando] = useState(false)
-  const cargandoVista = useEsperaEsqueleto()
+  const [cuentaCreada, setCuentaCreada] = useState(false)
+  const redireccionRef = useRef(null)
+
+  useEffect(() => {
+    return () => {
+      if (redireccionRef.current) {
+        clearTimeout(redireccionRef.current)
+      }
+    }
+  }, [])
 
   const mostrarAlerta = (mensaje, tipo = 'error') => {
     setAlerta({ mensaje, tipo })
@@ -105,26 +107,28 @@ export function Registro() {
       })
 
       if (!resultado.exito) {
-        setCargando(false)
         mostrarAlerta(resultado.mensaje, 'error')
         return
       }
 
-      mostrarAlerta('¡Cuenta creada con éxito! Iniciando tu sesión...', 'exito')
+      setCuentaCreada(true)
       reiniciar(VALORES_INICIALES)
 
-      if (resultado.token && resultado.usuario) {
-        iniciar(resultado.token, resultado.usuario)
-        navigate(rutaSegunRol(resultado.usuario.rol), { replace: true })
-      } else {
-        navigate('/login', { replace: true })
-      }
+      redireccionRef.current = setTimeout(() => {
+        navigate('/login', {
+          state: {
+            mensajeExito:
+              '¡Cuenta creada con éxito! Ya puedes iniciar sesión.',
+          },
+        })
+      }, 2000)
     } catch (err) {
-      setCargando(false)
       mostrarAlerta(
         err?.message || 'No se pudo completar el registro.',
         'error'
       )
+    } finally {
+      setCargando(false)
     }
   }
 
@@ -140,10 +144,7 @@ export function Registro() {
           </p>
         </div>
 
-        {cargandoVista ? (
-          <EsqueletoFormularioAutenticacion filas={6} />
-        ) : (
-          <form onSubmit={enviarFormulario} className="flex flex-col gap-4">
+        <form onSubmit={enviarFormulario} className="flex flex-col gap-4">
           <BannerAlerta mensaje={alerta.mensaje} tipo={alerta.tipo} />
 
           {/* Sección 1: Datos Personales */}
@@ -287,27 +288,68 @@ export function Registro() {
             />
           )}
 
+          {cuentaCreada && (
+            <div
+              role="status"
+              className="flex items-center gap-3 rounded-xl border border-emerald-400/45 bg-emerald-500/15 px-4 py-3 text-emerald-100"
+            >
+              <span
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white shadow-sm"
+                aria-hidden="true"
+              >
+                <svg
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={3}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+              </span>
+              <div className="min-w-0">
+                <p className="m-0 text-sm font-bold text-white">
+                  ¡Cuenta creada con éxito!
+                </p>
+                <p className="m-0 text-xs text-emerald-200/90">
+                  Redirigiendo al inicio de sesión...
+                </p>
+              </div>
+            </div>
+          )}
+
           <button
             type="submit"
-            disabled={cargando}
-            className="mt-3 w-full cursor-pointer rounded-xl bg-[#FF4500] py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-[#e03d00] disabled:opacity-60"
+            disabled={cargando || cuentaCreada}
+            className={`mt-3 w-full cursor-pointer rounded-xl py-3.5 text-sm font-bold text-white shadow-lg transition disabled:cursor-not-allowed disabled:opacity-75 ${
+              cuentaCreada
+                ? 'bg-emerald-600'
+                : 'bg-[#FF4500] hover:bg-[#e03d00]'
+            }`}
           >
-            {cargando ? 'Verificando credenciales...' : 'Crear Cuenta'}
+            {cargando
+              ? 'Creando cuenta...'
+              : cuentaCreada
+                ? 'Cuenta creada con éxito'
+                : 'Crear Cuenta'}
           </button>
 
-            <div className="mt-2 border-t border-white/10 pt-4 text-center text-xs text-white/75">
-              <span>
-                ¿Ya tienes una cuenta?{' '}
-                <Link
-                  to="/login"
-                  className="font-semibold text-[#00A8E8] no-underline hover:underline"
-                >
-                  Inicia sesión aquí
-                </Link>
-              </span>
-            </div>
-          </form>
-        )}
+          <div className="mt-2 border-t border-white/10 pt-4 text-center text-xs text-white/75">
+            <span>
+              ¿Ya tienes una cuenta?{' '}
+              <Link
+                to="/login"
+                className="font-semibold text-[#00A8E8] no-underline hover:underline"
+              >
+                Inicia sesión aquí
+              </Link>
+            </span>
+          </div>
+        </form>
       </div>
     </main>
   )

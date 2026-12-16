@@ -1,3 +1,5 @@
+import { EsqueletoRepartidorMovil } from '../ui/Esqueleto.jsx'
+
 const formatearPrecio = (monto) =>
   `$${Number(monto || 0).toLocaleString('es-CL')}`
 
@@ -322,14 +324,7 @@ export function PanelListaPedidosRepartidor({
           {tabActiva === 'pendientes' && (
             <section className="space-y-3" aria-label="Pedidos pendientes ordenados por mejor ruta">
               {cargandoPedidos ? (
-                <div className="space-y-3">
-                  {[1, 2, 3].map((n) => (
-                    <div
-                      key={n}
-                      className="h-28 animate-pulse rounded-2xl bg-[#112238]"
-                    />
-                  ))}
-                </div>
+                <EsqueletoRepartidorMovil variante="oscuro" />
               ) : paradas.length === 0 ? (
                 <div className="rounded-2xl bg-[#112238] p-8 text-center shadow-lg">
                   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#048848]/20 text-[#3AA76D]">

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { MapaSeguimientoCliente } from '../components/mapa/MapaSeguimientoCliente.jsx'
 import { EstadoVacio } from '../components/ui/EstadoVacio.jsx'
+import { EsqueletoSeguimiento } from '../components/ui/Esqueleto.jsx'
 import { useSesion } from '../context/Sesion.jsx'
 import {
   cargarEntregaRealDesdeBackend,
@@ -277,11 +278,7 @@ export function SeguimientoPedido() {
         </div>
 
         {cargando ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-            <p className="text-sm font-semibold text-slate-600">
-              Cargando seguimiento de tu pedido...
-            </p>
-          </div>
+          <EsqueletoSeguimiento />
         ) : !entrega ? (
           <div className="mx-auto mt-6 max-w-xl">
             <EstadoVacio

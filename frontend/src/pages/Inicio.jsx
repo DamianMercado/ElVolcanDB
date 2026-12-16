@@ -6,7 +6,6 @@ import { CarruselHero } from '../components/inicio/CarruselHero.jsx'
 import { CarruselProductos } from '../components/inicio/CarruselProductos.jsx'
 import { FiltroCategorias } from '../components/productos/FiltroCategorias.jsx'
 import { BannerAlerta } from '../components/ui/BannerAlerta.jsx'
-import { esperarEsqueleto } from '../components/ui/Esqueleto.jsx'
 
 const IMAGEN_PROMO_CILINDRO =
   'https://res.cloudinary.com/hsr9lgyw/image/upload/v1793984850/CL003.webp'
@@ -108,15 +107,14 @@ export function Inicio() {
 
   useEffect(() => {
     let montado = true
-    Promise.all([ListarProductos(), esperarEsqueleto()])
-      .then(([datos]) => {
+    ListarProductos()
+      .then((datos) => {
         if (montado && Array.isArray(datos)) {
           setProductos(datos)
           setAvisoError('')
         }
       })
-      .catch(async (err) => {
-        await esperarEsqueleto()
+      .catch((err) => {
         if (montado) {
           setAvisoError(
             err?.message ||

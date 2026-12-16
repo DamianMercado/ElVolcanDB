@@ -1,19 +1,34 @@
-import { Outlet, useLocation } from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { useSesion } from '../../context/Sesion.jsx'
 import { Navbar } from './Navbar'
 import { Footer } from './Footer'
 
 export const Layout = () => {
   const { pathname } = useLocation()
+  const { usuario } = useSesion()
+
+  const rol = String(usuario?.rol || usuario?.perfil || '').toLowerCase()
+  const esRepartidor = rol === 'repartidor'
+  const esAdmin = rol === 'admin'
+  const esRutaAdmin =
+    pathname === '/administradora' || pathname.startsWith('/administradora/')
+  const esRutaRepartidor = pathname === '/repartidor'
+  const esRutaMapa = esRutaRepartidor || pathname.startsWith('/seguimiento')
+
+  // El repartidor opera únicamente en su ruta aislada (/repartidor), sin acceso a la tienda
+  if (esRepartidor && !esRutaRepartidor) {
+    return <Navigate to="/repartidor" replace />
+  }
+
+  // La administradora opera únicamente en las rutas de administración (/administradora/*)
+  if (esAdmin && !esRutaAdmin) {
+    return <Navigate to="/administradora" replace />
+  }
 
   // En la pasarela de Webpay Plus (/pago) se muestra la interfaz externa oficial de Transbank
   if (pathname === '/pago') {
     return <Outlet />
   }
-
-  const esRutaAdmin = pathname.startsWith('/administradora')
-  const esRutaRepartidor = pathname === '/repartidor'
-  const esRutaMapa =
-    pathname === '/repartidor' || pathname.startsWith('/seguimiento')
 
   return (
     <div
@@ -29,15 +44,13 @@ export const Layout = () => {
         className={
           esRutaRepartidor
             ? 'flex flex-1 min-h-0 flex-col p-0 m-0 w-full h-full overflow-hidden'
-            : esRutaAdmin
-            ? 'mx-auto w-full max-w-[1120px] flex-1 px-4 py-6 sm:px-6'
             : 'flex flex-1 flex-col'
         }
       >
         <Outlet />
       </main>
-      {/* El footer se oculta completamente en todas las vistas de mapas (repartidor y seguimiento) */}
-      {!esRutaMapa && <Footer />}
+      {/* El footer se oculta completamente en las vistas de mapas (repartidor y seguimiento) y en el panel de administración */}
+      {!esRutaMapa && !esRutaAdmin && <Footer />}
     </div>
   )
 }

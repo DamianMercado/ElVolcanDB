@@ -1,5 +1,3 @@
-import { Link } from 'react-router-dom'
-
 export function TarjetaRepartidor({ repartidor, pedidos = [] }) {
   const suyos = pedidos.filter((p) => p.repartidor === repartidor.nombre)
   const entregados = suyos.filter((p) => p.estado === 'Entregado').length
@@ -32,17 +30,9 @@ export function TarjetaRepartidor({ repartidor, pedidos = [] }) {
         />
       </div>
 
-      <div className="flex items-center justify-between text-xs text-[#5b6776]">
-        <span>
-          {entregados} de {suyos.length} entregados · {enRuta} en ruta
-        </span>
-        <Link
-          to="/repartidor"
-          className="font-bold text-[#2358b9] hover:underline"
-        >
-          Ver GPS →
-        </Link>
-      </div>
+      <p className="m-0 text-xs text-[#5b6776]">
+        {entregados} de {suyos.length} entregados · {enRuta} en ruta
+      </p>
     </div>
   )
 }

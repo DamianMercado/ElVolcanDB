@@ -3,13 +3,6 @@ import { Miniatura } from '../ui/Miniatura.jsx'
 import { InsigniaEstado } from '../ui/InsigniaEstado.jsx'
 import { estadoStock, formatearPesos } from '../../utils/formato.js'
 
-const obtenerVarianteEstado = (estado) => {
-  const norm = estado.toLowerCase()
-  if (norm === 'ok') return 'stock-ok'
-  if (norm === 'bajo') return 'stock-bajo'
-  return 'stock-critico'
-}
-
 export function AdminProductoTabla({
   productos = [],
   confirmandoId = null,
@@ -17,10 +10,16 @@ export function AdminProductoTabla({
   alCancelarEliminar,
   alConfirmarEliminar,
   eliminando = false,
+  tamanoPagina = null,
 }) {
+  const alturaMinima = tamanoPagina ? 42 + tamanoPagina * 69 : null
+
   if (productos.length === 0) {
     return (
-      <div className="rounded-[10px] border border-dashed border-[#c5d1e0] bg-white p-10 text-center">
+      <div
+        className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-[#c5d1e0] bg-white p-10 text-center"
+        style={alturaMinima ? { minHeight: `${alturaMinima}px` } : undefined}
+      >
         <p className="text-sm text-[#5b6776]">
           No hay productos registrados que coincidan con tu búsqueda.
         </p>
@@ -35,10 +34,13 @@ export function AdminProductoTabla({
   }
 
   return (
-    <div className="overflow-x-auto rounded-[10px] border border-[#e3eaf3] bg-white shadow-sm">
+    <div
+      className="overflow-x-auto rounded-[10px] border border-[#e3eaf3] bg-white shadow-sm"
+      style={alturaMinima ? { minHeight: `${alturaMinima}px` } : undefined}
+    >
       <table className="w-full border-collapse text-left text-sm">
         <thead className="border-b border-[#eef2f7] bg-[#f3f6fa] text-xs font-semibold uppercase tracking-wide text-[#4a5c73]">
-          <tr>
+          <tr className="h-[42px]">
             <th className="px-4 py-3">Producto</th>
             <th className="px-4 py-3">Código</th>
             <th className="px-4 py-3">Categoría</th>
@@ -52,7 +54,10 @@ export function AdminProductoTabla({
             const estado = estadoStock(p)
             const idProducto = p.id ?? p.codigo
             return (
-              <tr key={idProducto} className="transition hover:bg-[#f9fbff]">
+              <tr
+                key={idProducto}
+                className="h-[69px] transition hover:bg-[#f9fbff]"
+              >
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
                     <Miniatura
@@ -86,9 +91,7 @@ export function AdminProductoTabla({
                     <span className="text-xs text-[#6e7a89]">
                       / mín. {p.minimo ?? 10}
                     </span>
-                    <InsigniaEstado variante={obtenerVarianteEstado(estado)}>
-                      {estado}
-                    </InsigniaEstado>
+                    <InsigniaEstado estado={estado} />
                   </div>
                 </td>
                 <td className="px-4 py-3 text-right font-bold text-[#1d3963]">

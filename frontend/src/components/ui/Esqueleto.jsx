@@ -1,33 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
-import { useEffect, useState } from 'react'
-
-const ES_ENTORNO_PRUEBA =
-  typeof import.meta !== 'undefined' && import.meta.env?.MODE === 'test'
-
-export const DURACION_ESQUELETO_MS = ES_ENTORNO_PRUEBA ? 0 : 2000
-
-export function esperarEsqueleto(ms = DURACION_ESQUELETO_MS) {
-  if (ms <= 0) return Promise.resolve()
-  return new Promise((resolve) => setTimeout(resolve, ms))
-}
-
-export function useEsperaEsqueleto(
-  dependencia = null,
-  ms = DURACION_ESQUELETO_MS
-) {
-  const [mostrandoEsqueleto, setMostrandoEsqueleto] = useState(() => ms > 0)
-
-  useEffect(() => {
-    if (ms <= 0) return undefined
-    const temporizador = setTimeout(() => {
-      setMostrandoEsqueleto(false)
-    }, ms)
-    return () => clearTimeout(temporizador)
-  }, [dependencia, ms])
-
-  return ms <= 0 ? false : mostrandoEsqueleto
-}
-
 export function BloqueEsqueleto({ className = '', variante = 'claro' }) {
   const claseEfecto =
     variante === 'oscuro' ? 'esqueleto-oscuro' : 'esqueleto-gris'
@@ -270,151 +240,6 @@ export function EsqueletoFormularioProducto() {
   )
 }
 
-export function EsqueletoCreacionPedido() {
-  return (
-    <div
-      role="status"
-      aria-label="Cargando creación de pedido"
-      className="flex w-full flex-col gap-5"
-    >
-      <BloqueEsqueleto variante="oscuro" className="h-5 w-2/5" />
-      <div className="flex flex-col gap-2.5">
-        {Array.from({ length: 2 }).map((_, indice) => (
-          <div
-            key={indice}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/15 bg-slate-800/70 p-3.5"
-          >
-            <div className="flex flex-1 items-center gap-3">
-              <BloqueEsqueleto
-                variante="oscuro"
-                className="h-12 w-12 shrink-0 rounded-lg"
-              />
-              <div className="flex flex-1 flex-col gap-1.5">
-                <BloqueEsqueleto variante="oscuro" className="h-4 w-3/5" />
-                <BloqueEsqueleto variante="oscuro" className="h-3.5 w-1/3" />
-              </div>
-            </div>
-            <BloqueEsqueleto
-              variante="oscuro"
-              className="h-8 w-24 shrink-0 rounded-lg"
-            />
-          </div>
-        ))}
-      </div>
-      <BloqueEsqueleto variante="oscuro" className="h-12 w-full rounded-xl" />
-      <div className="border-t border-white/15 pt-5">
-        <BloqueEsqueleto variante="oscuro" className="mb-4 h-5 w-1/2" />
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-          <BloqueEsqueleto
-            variante="oscuro"
-            className="h-10 w-full rounded-lg"
-          />
-          <BloqueEsqueleto
-            variante="oscuro"
-            className="h-10 w-full rounded-lg"
-          />
-        </div>
-        <BloqueEsqueleto
-          variante="oscuro"
-          className="mt-4 h-12 w-full rounded-xl"
-        />
-      </div>
-    </div>
-  )
-}
-
-export function EsqueletoPago() {
-  return (
-    <div
-      role="status"
-      aria-label="Cargando pasarela de pago"
-      className="mx-auto flex w-full max-w-5xl flex-col gap-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-lg md:p-10 lg:flex-row"
-    >
-      <section className="flex-1">
-        <BloqueEsqueleto className="mb-6 h-7 w-1/2" />
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <BloqueEsqueleto className="h-3.5 w-1/3" />
-            <BloqueEsqueleto className="h-10 w-full rounded-lg" />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <BloqueEsqueleto className="h-3.5 w-2/5" />
-            <BloqueEsqueleto className="h-10 w-full rounded-lg" />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <BloqueEsqueleto className="h-3.5 w-1/3" />
-            <BloqueEsqueleto className="h-10 w-full rounded-lg" />
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <BloqueEsqueleto className="h-10 w-full rounded-lg" />
-            <BloqueEsqueleto className="h-10 w-full rounded-lg" />
-          </div>
-          <BloqueEsqueleto className="mt-2 h-12 w-full rounded-xl" />
-        </div>
-      </section>
-      <aside className="w-full rounded-xl border border-slate-200 bg-slate-50 p-6 lg:w-80">
-        <BloqueEsqueleto className="mb-4 h-5 w-3/5" />
-        <BloqueEsqueleto className="mb-2 h-4 w-full" />
-        <BloqueEsqueleto className="mb-6 h-3.5 w-3/4" />
-        <BloqueEsqueleto className="h-8 w-1/2" />
-      </aside>
-    </div>
-  )
-}
-
-export function EsqueletoRecibo() {
-  return (
-    <div
-      role="status"
-      aria-label="Cargando comprobante de pedido"
-      className="mx-auto w-full max-w-4xl"
-    >
-      <div className="rounded-xl border border-slate-300 bg-white p-6 shadow-md md:p-10">
-        <div className="mb-6 flex flex-wrap justify-between gap-4 border-b border-slate-200 pb-6">
-          <div className="flex flex-1 flex-col gap-2">
-            <BloqueEsqueleto className="h-6 w-2/5" />
-            <BloqueEsqueleto className="h-4 w-3/5" />
-            <BloqueEsqueleto className="h-3.5 w-1/3" />
-          </div>
-          <BloqueEsqueleto className="h-20 w-44 shrink-0 rounded-lg" />
-        </div>
-        <div className="mb-6 flex flex-col gap-3">
-          {Array.from({ length: 3 }).map((_, indice) => (
-            <BloqueEsqueleto key={indice} className="h-10 w-full rounded-md" />
-          ))}
-        </div>
-        <div className="flex justify-end">
-          <BloqueEsqueleto className="h-24 w-full max-w-xs rounded-lg" />
-        </div>
-      </div>
-    </div>
-  )
-}
-
-export function EsqueletoFormularioAutenticacion({ filas = 2 }) {
-  return (
-    <div
-      role="status"
-      aria-label="Cargando formulario"
-      className="flex w-full flex-col gap-4"
-    >
-      {Array.from({ length: filas }).map((_, indice) => (
-        <div key={indice} className="flex flex-col gap-1.5">
-          <BloqueEsqueleto variante="oscuro" className="h-3.5 w-2/5" />
-          <BloqueEsqueleto
-            variante="oscuro"
-            className="h-10 w-full rounded-lg"
-          />
-        </div>
-      ))}
-      <BloqueEsqueleto
-        variante="oscuro"
-        className="mt-2 h-11 w-full rounded-xl"
-      />
-    </div>
-  )
-}
-
 export function EsqueletoProceso({
   etiqueta = 'Procesando solicitud...',
   variante = 'oscuro',
@@ -447,6 +272,94 @@ export function EsqueletoProceso({
           />
         ))}
       </div>
+    </div>
+  )
+}
+
+export function EsqueletoSeguimiento() {
+  return (
+    <div
+      role="status"
+      aria-label="Cargando seguimiento de pedidos"
+      className="mx-auto flex w-full max-w-7xl flex-col gap-6"
+    >
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-1 flex-col gap-2.5">
+            <BloqueEsqueleto className="h-4 w-56" />
+            <BloqueEsqueleto className="h-8 w-80 max-w-full" />
+            <BloqueEsqueleto className="h-4 w-96 max-w-full" />
+          </div>
+          <BloqueEsqueleto className="h-24 w-64 shrink-0 rounded-2xl" />
+        </div>
+        <div className="mt-6 grid grid-cols-1 gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-3">
+              <BloqueEsqueleto className="h-9 w-9 shrink-0 rounded-full" />
+              <div className="flex flex-1 flex-col gap-1.5">
+                <BloqueEsqueleto className="h-4 w-28" />
+                <BloqueEsqueleto className="h-3 w-24" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <BloqueEsqueleto className="mb-4 h-6 w-44" />
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          <BloqueEsqueleto className="h-64 w-full rounded-2xl lg:col-span-2" />
+          <BloqueEsqueleto className="h-64 w-full rounded-2xl" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function EsqueletoRepartidorMovil({ variante = 'claro' }) {
+  const esOscuro = variante === 'oscuro'
+  const claseTarjeta = esOscuro
+    ? 'border-white/10 bg-[#112238]'
+    : 'border-slate-200 bg-white'
+
+  return (
+    <div
+      role="status"
+      aria-label="Cargando pedidos de reparto"
+      className="flex w-full flex-col gap-3"
+    >
+      {Array.from({ length: 3 }).map((_, i) => (
+        <div
+          key={i}
+          className={`flex flex-col gap-2.5 rounded-2xl border p-4 shadow-sm ${claseTarjeta}`}
+        >
+          <div className="flex items-center justify-between">
+            <BloqueEsqueleto
+              variante={variante}
+              className="h-5 w-28 rounded-lg"
+            />
+            <BloqueEsqueleto
+              variante={variante}
+              className="h-5 w-24 rounded-full"
+            />
+          </div>
+          <BloqueEsqueleto variante={variante} className="h-5 w-4/5" />
+          <BloqueEsqueleto
+            variante={variante}
+            className="h-4 w-3/5 rounded-md"
+          />
+          <div className="flex items-center justify-between pt-1">
+            <BloqueEsqueleto
+              variante={variante}
+              className="h-5 w-36 rounded-full"
+            />
+            <BloqueEsqueleto
+              variante={variante}
+              className="h-8 w-28 rounded-xl"
+            />
+          </div>
+        </div>
+      ))}
     </div>
   )
 }
