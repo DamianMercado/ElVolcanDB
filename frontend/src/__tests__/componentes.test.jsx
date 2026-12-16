@@ -1,9 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { CarritoProvider } from "../context/Carrito.jsx";
 import { SesionProvider } from "../context/Sesion.jsx";
 import { Navbar } from "../components/layouts/Navbar.jsx";
+import { DrawerNavRepartidor } from "../components/layouts/DrawerNavRepartidor.jsx";
+import { RutaPrivada, RutaSinRoles } from "../components/layouts/Rutas.jsx";
 import { Footer } from "../components/layouts/Footer.jsx";
 import { Inicio } from "../pages/Inicio.jsx";
 import { Productos } from "../pages/Productos.jsx";
@@ -103,6 +105,9 @@ describe("Pruebas Unitarias - Comportamiento de Componentes y Manipulación del 
 
     expect(screen.queryByRole("button", { name: /^Seguimiento/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Reparto/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Inicio" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Productos" })).toBeInTheDocument();
+    expect(screen.getAllByTitle("Ver resumen y pagar pedido").length).toBeGreaterThan(0);
     unmount();
 
     guardarSesion({
@@ -121,7 +126,11 @@ describe("Pruebas Unitarias - Comportamiento de Componentes y Manipulación del 
     );
 
     expect(screen.queryByRole("button", { name: /^Seguimiento/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Inicio" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Productos" })).not.toBeInTheDocument();
+    expect(screen.queryByTitle("Ver resumen y pagar pedido")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reparto" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /El Volcán/i })).toHaveAttribute("href", "/repartidor");
   });
 
   it("14. Productos: Renderiza el catálogo de productos obtenido del backend con sus nombres, precios y botones para agregar al carrito", async () => {
@@ -283,6 +292,9 @@ describe("Pruebas Unitarias - Comportamiento de Componentes y Manipulación del 
     expect(screen.getByText("Test de Seguimiento")).toBeInTheDocument();
     expect(screen.getByText("Pedido #TEST-1024")).toBeInTheDocument();
     expect(
+      screen.getByText("Simulación: tu pedido está en camino")
+    ).toBeInTheDocument();
+    expect(
       screen.getByRole("button", { name: /Iniciar Simulación GPS/i })
     ).toBeInTheDocument();
 
@@ -361,9 +373,13 @@ describe("Pruebas Unitarias - Comportamiento de Componentes y Manipulación del 
           id: 109,
           codigoVenta: "EV-109",
           estado: "EN_CAMINO",
+          estadoVenta: "EN_RUTA",
           repartidor: "Valentina Soto",
           direccion: "Av. México 340, Puente Alto",
           total: 127960,
+          entrega: {
+            estado_despacho: "en_camino",
+          },
           items: [
             {
               nombreProducto: "Cilindro gas licuado 15 kg",
@@ -382,6 +398,7 @@ describe("Pruebas Unitarias - Comportamiento de Componentes y Manipulación del 
     );
 
     expect(await screen.findByText("Valentina Soto")).toBeInTheDocument();
+    expect(screen.getByText("Tu pedido está en camino")).toBeInTheDocument();
     expect(screen.queryByText(/Sincronizado con MongoDB/i)).not.toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Valentina Soto" }).tagName).toBe("DIV");
 
@@ -597,5 +614,115 @@ describe("Pruebas Unitarias - Comportamiento de Componentes y Manipulación del 
       screen.queryByRole("button", { name: "Reportar alerta en ruta" })
     ).not.toBeInTheDocument();
     expect(screen.queryByText(/Limpiar alertas/i)).not.toBeInTheDocument();
+  });
+
+  it("26. Rol repartidor: bloquea acceso por URL a Inicio, Productos y Carrito y los oculta en DrawerNavRepartidor", () => {
+    guardarSesion({
+      id: 3,
+      nombres: "Carlos",
+      apellidos: "Ruiz",
+      email: "repartidor@el-volcan.com",
+      rol: "repartidor",
+    });
+
+    const { unmount } = render(
+      <SesionProvider>
+        <CarritoProvider>
+          <MemoryRouter initialEntries={["/repartidor"]}>
+            <DrawerNavRepartidor abierto={true} alCerrar={() => {}} />
+          </MemoryRouter>
+        </CarritoProvider>
+      </SesionProvider>
+    );
+
+    expect(screen.getByRole("button", { name: /Modo Repartidor GPS/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Inicio" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Catálogo de Productos/i })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Carrito de Compras/i })
+    ).not.toBeInTheDocument();
+    unmount();
+
+    for (const rutaBloqueada of ["/", "/productos", "/creacion-pedido", "/pedido", "/pago"]) {
+      const { unmount: unmountRuta } = render(
+        <SesionProvider>
+          <MemoryRouter initialEntries={[rutaBloqueada]}>
+            <Routes>
+              <Route element={<RutaSinRoles rolesExcluidos={["repartidor"]} />}>
+                <Route path="/" element={<div>Vista Inicio</div>} />
+                <Route path="/productos" element={<div>Vista Productos</div>} />
+                <Route path="/creacion-pedido" element={<div>Vista Carrito</div>} />
+                <Route path="/pedido" element={<div>Vista Pedido</div>} />
+                <Route path="/pago" element={<div>Vista Pago</div>} />
+              </Route>
+              <Route element={<RutaPrivada roles={["repartidor", "admin"]} />}>
+                <Route path="/repartidor" element={<div>Vista Reparto Exclusiva</div>} />
+              </Route>
+            </Routes>
+          </MemoryRouter>
+        </SesionProvider>
+      );
+
+      expect(screen.getByText("Vista Reparto Exclusiva")).toBeInTheDocument();
+      expect(screen.queryByText(/Vista (Inicio|Productos|Carrito|Pedido|Pago)/)).not.toBeInTheDocument();
+      unmountRuta();
+    }
+  });
+
+  it("27. SeguimientoPedido: Lista y muestra únicamente los pedidos del usuario autenticado excluyendo pedidos de terceros", async () => {
+    guardarSesion({
+      id: 4,
+      idUsuario: 4,
+      nombres: "Cliente",
+      apellidos: "Usuario",
+      email: "cliente@el-volcan.com",
+      rut: "44444444-4",
+      rol: "cliente",
+    });
+
+    vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => [
+        {
+          id: 1,
+          codigoVenta: "EV-101",
+          idUsuario: 4,
+          cliente: "Maria Gomez",
+          email: "maria.gomez@gmail.com",
+          rut: "12345678-1",
+          estadoVenta: "ENTREGADO",
+          direccion: "Calle Las Flores #23, Puente Alto",
+          total: 36980,
+          items: [],
+        },
+        {
+          id: 10,
+          codigoVenta: "EV-110",
+          idUsuario: 4,
+          cliente: "Cliente Usuario",
+          email: "cliente@el-volcan.com",
+          rut: "44444444-4",
+          estadoVenta: "EN_RUTA",
+          entrega: { estado_despacho: "en_camino" },
+          direccion: "Av. Concha y Toro 1420, Puente Alto",
+          total: 23990,
+          items: [],
+        },
+      ],
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/seguimiento"]}>
+        <SeguimientoPedido />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText("Tu pedido está en camino")).toBeInTheDocument();
+    const selector = screen.getByLabelText("Seleccionar uno de tus pedidos");
+    expect(selector.querySelectorAll("option")).toHaveLength(1);
+    expect(screen.getByRole("option", { name: /EV-110/i })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /EV-101/i })).not.toBeInTheDocument();
   });
 });

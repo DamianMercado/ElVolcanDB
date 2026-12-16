@@ -116,6 +116,7 @@ export function DrawerNavRepartidor({ abierto, alCerrar }) {
   const rolNormalizado = String(usuario?.rol || usuario?.perfil || '').toLowerCase()
   const esAdmin = Boolean(usuario) && rolNormalizado === 'admin'
   const esCliente = Boolean(usuario) && rolNormalizado === 'cliente'
+  const esRepartidor = Boolean(usuario) && rolNormalizado === 'repartidor'
 
   if (!abierto) return null
 
@@ -218,56 +219,60 @@ export function DrawerNavRepartidor({ abierto, alCerrar }) {
 
         {/* Lista de Navegación del Navbar */}
         <nav className="flex-1 space-y-1 overflow-y-auto p-3 text-sm">
-          <div className="px-3 py-1 text-[11px] font-bold tracking-wider text-white/40 uppercase">
-            Navegación del Sistema
-          </div>
+          {!esRepartidor && (
+            <>
+              <div className="px-3 py-1 text-[11px] font-bold tracking-wider text-white/40 uppercase">
+                Navegación del Sistema
+              </div>
 
-          <button
-            type="button"
-            onClick={() => irA('/')}
-            className={claseBotonNav}
-          >
-            <IconoMenuDrawer tipo="inicio" />
-            <span>Inicio</span>
-          </button>
+              <button
+                type="button"
+                onClick={() => irA('/')}
+                className={claseBotonNav}
+              >
+                <IconoMenuDrawer tipo="inicio" />
+                <span>Inicio</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={() => irA('/productos')}
-            className={claseBotonNav}
-          >
-            <IconoMenuDrawer tipo="productos" />
-            <span>Catálogo de Productos</span>
-          </button>
+              <button
+                type="button"
+                onClick={() => irA('/productos')}
+                className={claseBotonNav}
+              >
+                <IconoMenuDrawer tipo="productos" />
+                <span>Catálogo de Productos</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={() => irA('/creacion-pedido')}
-            className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left font-medium text-white/85 transition hover:bg-white/10 hover:text-white"
-          >
-            <div className="flex items-center gap-3">
-              <IconoMenuDrawer tipo="carrito" />
-              <span>Carrito de Compras</span>
-            </div>
-            {cantidadTotal > 0 && (
-              <span className="rounded-full bg-[#00A8E8] px-2 py-0.5 text-xs font-bold text-white">
-                {cantidadTotal}
-              </span>
-            )}
-          </button>
+              <button
+                type="button"
+                onClick={() => irA('/creacion-pedido')}
+                className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left font-medium text-white/85 transition hover:bg-white/10 hover:text-white"
+              >
+                <div className="flex items-center gap-3">
+                  <IconoMenuDrawer tipo="carrito" />
+                  <span>Carrito de Compras</span>
+                </div>
+                {cantidadTotal > 0 && (
+                  <span className="rounded-full bg-[#00A8E8] px-2 py-0.5 text-xs font-bold text-white">
+                    {cantidadTotal}
+                  </span>
+                )}
+              </button>
 
-          {esCliente && (
-            <button
-              type="button"
-              onClick={() => irA('/seguimiento')}
-              className={claseBotonNav}
-            >
-              <IconoMenuDrawer tipo="seguimiento" />
-              <span>Seguimiento de Clientes</span>
-            </button>
+              {esCliente && (
+                <button
+                  type="button"
+                  onClick={() => irA('/seguimiento')}
+                  className={claseBotonNav}
+                >
+                  <IconoMenuDrawer tipo="seguimiento" />
+                  <span>Seguimiento de Clientes</span>
+                </button>
+              )}
+
+              <div className="my-2 border-t border-white/10" />
+            </>
           )}
-
-          <div className="my-2 border-t border-white/10" />
 
           <div className="px-3 py-1 text-[11px] font-bold tracking-wider text-white/40 uppercase">
             Módulo Activo

@@ -21,7 +21,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.convert.MongoCustomConversions;
 import org.springframework.data.mongodb.core.mapping.event.BeforeConvertCallback;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -93,7 +95,7 @@ public class MongoVentaConfig {
                 if (ventaRepository.count() == 0) {
                     log.info("Inicializando ventas/pedidos con líneas embebidas y GeoJSON Santiago en MongoDB Atlas (el_volcan_db)...");
                     List<Venta> ventas = List.of(
-                            crearVenta(1L, "EV-101", 4L, "Maria Gomez", "12345678-1", "maria.gomez@gmail.com", "+56 9 9111 2222",
+                            crearVenta(1L, "EV-101", null, "Maria Gomez", "12345678-1", "maria.gomez@gmail.com", "+56 9 9111 2222",
                                     "Calle Las Flores #23", "Puente Alto", "Casa esquina", "2 (5kg x1, 11kg x1)",
                                     36980.0, "pagar_ahora", EstadoVenta.EN_RUTA, "PAGADO", 1L, "Carlos Ruiz",
                                     LocalDateTime.of(2026, 10, 20, 10, 15), List.of(-70.5765, -33.6145),
@@ -101,12 +103,12 @@ public class MongoVentaConfig {
                                             crearDetalle(1L, "CL001", "Cilindro gas licuado 5 kg", 12990.0, 1, 12990.0),
                                             crearDetalle(2L, "CL002", "Cilindro gas licuado 11 kg", 23990.0, 1, 23990.0)
                                     )),
-                            crearVenta(2L, "EV-102", 4L, "Juan Perez", "13456789-2", "juan.perez@gmail.com", "+56 9 9222 3333",
+                            crearVenta(2L, "EV-102", null, "Juan Perez", "13456789-2", "juan.perez@gmail.com", "+56 9 9222 3333",
                                     "Av. Concha y Toro #1340", "Puente Alto", "Tocar timbre 2", "1 (15kg x1)",
                                     31990.0, "repartidor", EstadoVenta.EN_RUTA, "PENDIENTE", null, "Carlos Ruiz",
                                     LocalDateTime.of(2026, 10, 20, 11, 0), List.of(-70.5758, -33.6117),
                                     List.of(crearDetalle(3L, "CL003", "Cilindro gas licuado 15 kg", 31990.0, 1, 31990.0))),
-                            crearVenta(3L, "EV-103", 4L, "Ana Torres", "14567890-3", "ana.torres@gmail.com", "+56 9 9333 4444",
+                            crearVenta(3L, "EV-103", null, "Ana Torres", "14567890-3", "ana.torres@gmail.com", "+56 9 9333 4444",
                                     "Barrio San Jose #10", "La Florida", "", "3 (5kg x2, 11kg x1)",
                                     49970.0, "pagar_ahora", EstadoVenta.ENTREGADO, "PAGADO", 2L, "Carlos Ruiz",
                                     LocalDateTime.of(2026, 10, 19, 16, 30), List.of(-70.5882, -33.5425),
@@ -114,12 +116,12 @@ public class MongoVentaConfig {
                                             crearDetalle(4L, "CL001", "Cilindro gas licuado 5 kg", 12990.0, 2, 25980.0),
                                             crearDetalle(5L, "CL002", "Cilindro gas licuado 11 kg", 23990.0, 1, 23990.0)
                                     )),
-                            crearVenta(4L, "EV-104", 4L, "Panadería El Sol", "76123456-7", "contacto@panaderiaelsol.cl", "+56 9 9444 1111",
+                            crearVenta(4L, "EV-104", null, "Panadería El Sol", "76123456-7", "contacto@panaderiaelsol.cl", "+56 9 9444 1111",
                                     "Calle Walker Martínez 980", "La Florida", "Entregar por acceso lateral", "3 (45kg x3)",
                                     135000.0, "pagar_ahora", EstadoVenta.ENTREGADO, "PAGADO", 3L, "Diego Fuentes",
                                     LocalDateTime.of(2026, 10, 19, 14, 20), List.of(-70.5840, -33.5290),
                                     List.of(crearDetalle(6L, "CL004", "Cilindro gas licuado 45 kg", 45000.0, 3, 135000.0))),
-                            crearVenta(5L, "EV-105", 4L, "Restaurante La Picada", "77654321-8", "administracion@lapicada.cl", "+56 9 9555 2222",
+                            crearVenta(5L, "EV-105", null, "Restaurante La Picada", "77654321-8", "administracion@lapicada.cl", "+56 9 9555 2222",
                                     "Av. La Florida 8520", "La Florida", "Cocina principal", "2 (45kg x1, regulador alta presión x1)",
                                     63990.0, "repartidor", EstadoVenta.EN_RUTA, "PENDIENTE", null, "Diego Fuentes",
                                     LocalDateTime.of(2026, 10, 20, 11, 45), List.of(-70.5730, -33.5560),
@@ -127,22 +129,22 @@ public class MongoVentaConfig {
                                             crearDetalle(7L, "CL004", "Cilindro gas licuado 45 kg", 45000.0, 1, 45000.0),
                                             crearDetalle(8L, "RG002", "Regulador de alta presión", 18990.0, 1, 18990.0)
                                     )),
-                            crearVenta(6L, "EV-106", 4L, "Jorge Soto", "15678901-4", "jorge.soto@gmail.com", "+56 9 9444 5555",
+                            crearVenta(6L, "EV-106", null, "Jorge Soto", "15678901-4", "jorge.soto@gmail.com", "+56 9 9444 5555",
                                     "Pasaje Los Robles 45", "Puente Alto", "Reja blanca", "2 (11kg x2)",
                                     47980.0, "repartidor", EstadoVenta.PENDIENTE, "PENDIENTE", null, null,
                                     LocalDateTime.of(2026, 10, 20, 12, 30), List.of(-70.5720, -33.6190),
                                     List.of(crearDetalle(9L, "CL002", "Cilindro gas licuado 11 kg", 23990.0, 2, 47980.0))),
-                            crearVenta(7L, "EV-107", 4L, "Camila Reyes", "16789012-5", "camila.reyes@gmail.com", "+56 9 9666 7777",
+                            crearVenta(7L, "EV-107", null, "Camila Reyes", "16789012-5", "camila.reyes@gmail.com", "+56 9 9666 7777",
                                     "Av. Camilo Henríquez #120", "Puente Alto", "Depto 204", "1 (detector de gas x1)",
                                     19990.0, "repartidor", EstadoVenta.PENDIENTE, "PENDIENTE", null, null,
                                     LocalDateTime.of(2026, 10, 20, 13, 10), List.of(-70.5680, -33.6050),
                                     List.of(crearDetalle(10L, "AC003", "Detector de gas a batería", 19990.0, 1, 19990.0))),
-                            crearVenta(8L, "EV-108", 4L, "Pedro Salinas", "17890123-6", "pedro.salinas@gmail.com", "+56 9 9777 8888",
+                            crearVenta(8L, "EV-108", null, "Pedro Salinas", "17890123-6", "pedro.salinas@gmail.com", "+56 9 9777 8888",
                                     "Pasaje Los Aromos #5", "Puente Alto", "Portón de madera", "1 (11kg x1)",
                                     23990.0, "pagar_ahora", EstadoVenta.ENTREGADO, "PAGADO", 4L, "Valentina Soto",
                                     LocalDateTime.of(2026, 10, 19, 17, 45), List.of(-70.5810, -33.6170),
                                     List.of(crearDetalle(11L, "CL002", "Cilindro gas licuado 11 kg", 23990.0, 1, 23990.0))),
-                            crearVenta(9L, "EV-109", 4L, "Almacén Don Luis", "78901234-9", "donluis.almacen@gmail.com", "+56 9 9888 9999",
+                            crearVenta(9L, "EV-109", null, "Almacén Don Luis", "78901234-9", "donluis.almacen@gmail.com", "+56 9 9888 9999",
                                     "Av. México 340", "Puente Alto", "Local comercial esquina", "4 (15kg x4)",
                                     127960.0, "repartidor", EstadoVenta.EN_RUTA, "PENDIENTE", null, "Valentina Soto",
                                     LocalDateTime.of(2026, 10, 20, 12, 5), List.of(-70.5795, -33.6075),
@@ -153,11 +155,28 @@ public class MongoVentaConfig {
                             Indexes.geo2dsphere("entrega.ubicacion"), new IndexOptions().name("idx_venta_geo"));
                 }
 
+                desvincularSemillasExternasDeClienteDemo(mongoTemplate);
                 inicializarColeccionesNoSqlGeo(mongoTemplate);
             } catch (Exception e) {
                 log.warn("No se pudo ejecutar la semilla inicial de ms-venta en MongoDB: {}", e.getMessage());
             }
         };
+    }
+
+    private void desvincularSemillasExternasDeClienteDemo(MongoTemplate mongoTemplate) {
+        List<String> codigosExternos = List.of(
+                "EV-101", "EV-102", "EV-103", "EV-104", "EV-105",
+                "EV-106", "EV-107", "EV-108", "EV-109"
+        );
+        Query query = new Query(Criteria.where("codigo_venta").in(codigosExternos)
+                .and("id_usuario").is(4L)
+                .and("email").ne("cliente@el-volcan.com"));
+        Update update = new Update().unset("id_usuario");
+        var resultado = mongoTemplate.updateMulti(query, update, Venta.class);
+        if (resultado.getModifiedCount() > 0) {
+            log.info("Desvinculadas {} ventas semilla externas (EV-101..EV-109) del usuario cliente demo (id=4).",
+                    resultado.getModifiedCount());
+        }
     }
 
     private void inicializarColeccionesNoSqlGeo(MongoTemplate mongoTemplate) {

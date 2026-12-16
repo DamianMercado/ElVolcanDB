@@ -64,10 +64,10 @@ export const Navbar = () => {
     <nav className="sticky top-0 z-50 bg-[#0A2540] shadow-md print:hidden">
       <div className="relative flex h-16 w-full items-center justify-between px-5">
         <a
-          href="/"
+          href={esRepartidor ? '/repartidor' : '/'}
           onClick={(e) => {
             e.preventDefault()
-            irA('/')
+            irA(esRepartidor ? '/repartidor' : '/')
           }}
           className="flex shrink-0 cursor-pointer items-center gap-3 text-white no-underline select-none"
         >
@@ -87,20 +87,24 @@ export const Navbar = () => {
         {/* Grupo derecho Escritorio */}
         <div className="hidden items-center gap-3 md:flex">
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => irA('/')}
-              className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap text-white/85 transition hover:bg-white/10 hover:text-white"
-            >
-              Inicio
-            </button>
-            <button
-              type="button"
-              onClick={() => irA('/productos')}
-              className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap text-white/85 transition hover:bg-white/10 hover:text-white"
-            >
-              Productos
-            </button>
+            {!esRepartidor && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => irA('/')}
+                  className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap text-white/85 transition hover:bg-white/10 hover:text-white"
+                >
+                  Inicio
+                </button>
+                <button
+                  type="button"
+                  onClick={() => irA('/productos')}
+                  className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap text-white/85 transition hover:bg-white/10 hover:text-white"
+                >
+                  Productos
+                </button>
+              </>
+            )}
             {esCliente && (
               <button
                 type="button"
@@ -139,11 +143,13 @@ export const Navbar = () => {
               </div>
             )}
 
-            <BotonCarritoNav
-              cantidadTotal={cantidadTotal}
-              total={total}
-              onClick={() => irA('/creacion-pedido')}
-            />
+            {!esRepartidor && (
+              <BotonCarritoNav
+                cantidadTotal={cantidadTotal}
+                total={total}
+                onClick={() => irA('/creacion-pedido')}
+              />
+            )}
           </div>
 
           <AccionesUsuarioNav
@@ -155,12 +161,14 @@ export const Navbar = () => {
 
         {/* Controles para Móvil */}
         <div className="flex items-center gap-3 md:hidden">
-          <BotonCarritoNav
-            cantidadTotal={cantidadTotal}
-            total={total}
-            onClick={() => irA('/creacion-pedido')}
-            esMovil
-          />
+          {!esRepartidor && (
+            <BotonCarritoNav
+              cantidadTotal={cantidadTotal}
+              total={total}
+              onClick={() => irA('/creacion-pedido')}
+              esMovil
+            />
+          )}
 
           <button
             type="button"
@@ -189,20 +197,24 @@ export const Navbar = () => {
         {/* Menú Móvil Desplegable */}
         {menuMovilAbierto && (
           <div className="absolute top-16 left-0 z-50 flex w-full flex-col gap-2 border-t border-white/10 bg-[#0A2540] p-5 shadow-2xl md:hidden">
-            <button
-              type="button"
-              onClick={() => irA('/')}
-              className="w-full cursor-pointer rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-white"
-            >
-              Inicio
-            </button>
-            <button
-              type="button"
-              onClick={() => irA('/productos')}
-              className="w-full cursor-pointer rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-white"
-            >
-              Productos
-            </button>
+            {!esRepartidor && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => irA('/')}
+                  className="w-full cursor-pointer rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-white"
+                >
+                  Inicio
+                </button>
+                <button
+                  type="button"
+                  onClick={() => irA('/productos')}
+                  className="w-full cursor-pointer rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-white"
+                >
+                  Productos
+                </button>
+              </>
+            )}
             {esCliente && (
               <button
                 type="button"
@@ -239,18 +251,20 @@ export const Navbar = () => {
                 </button>
               </div>
             )}
-            <button
-              type="button"
-              onClick={() => irA('/creacion-pedido')}
-              className="w-full cursor-pointer rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-white"
-            >
-              <span>Resumen de Pedido</span>
-              {cantidadTotal > 0 && (
-                <span className="ml-2 text-xs font-bold text-[#00A8E8]">
-                  {`(${cantidadTotal}) $${total.toLocaleString('es-CL')}`}
-                </span>
-              )}
-            </button>
+            {!esRepartidor && (
+              <button
+                type="button"
+                onClick={() => irA('/creacion-pedido')}
+                className="w-full cursor-pointer rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-white"
+              >
+                <span>Resumen de Pedido</span>
+                {cantidadTotal > 0 && (
+                  <span className="ml-2 text-xs font-bold text-[#00A8E8]">
+                    {`(${cantidadTotal}) $${total.toLocaleString('es-CL')}`}
+                  </span>
+                )}
+              </button>
+            )}
 
             <AccionesUsuarioNav
               usuario={usuario}

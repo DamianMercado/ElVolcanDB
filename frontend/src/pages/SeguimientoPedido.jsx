@@ -8,7 +8,10 @@ import {
   suscribirCambiosEntrega,
   suscribirAlertasRuta,
 } from '../service/repartoService.js'
-import { obtenerPedidosPorUsuario } from '../service/pedidoService.js'
+import {
+  esPedidoDelUsuario,
+  obtenerPedidosPorUsuario,
+} from '../service/pedidoService.js'
 import { formatearHoraChile, formatearFechaHoraChile } from '../utils/formato.js'
 
 const INTERVALO_ACTUALIZACION_SEGUNDOS = 15
@@ -109,7 +112,8 @@ export function SeguimientoPedido() {
     obtenerPedidosPorUsuario(idUsuario)
       .then((lista) => {
         if (activo && Array.isArray(lista)) {
-          const ordenados = [...lista].sort(
+          const propios = lista.filter((p) => esPedidoDelUsuario(p, usuario))
+          const ordenados = [...propios].sort(
             (a, b) => Number(b.id || 0) - Number(a.id || 0)
           )
           setMisPedidos(ordenados)
@@ -195,7 +199,7 @@ export function SeguimientoPedido() {
     : esLlegando
     ? '¡Tu repartidor está en la puerta de tu domicilio!'
     : esEnCamino
-    ? 'Tu cilindro de gas está en camino'
+    ? 'Tu pedido está en camino'
     : esAsignado
     ? 'Repartidor asignado en Planta El Volcán'
     : 'Pedido recibido — Esperando asignación de repartidor'

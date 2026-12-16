@@ -212,7 +212,7 @@ export function TestSeguimiento() {
     : esLlegando
     ? '¡El repartidor de prueba está en la puerta!'
     : esEnCamino
-    ? 'Simulación: tu cilindro está en camino'
+    ? 'Simulación: tu pedido está en camino'
     : esAsignado
     ? 'Repartidor asignado en Planta El Volcán'
     : 'Pedido recibido — Esperando asignación'

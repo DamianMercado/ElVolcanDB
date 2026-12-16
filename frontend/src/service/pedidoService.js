@@ -143,6 +143,43 @@ export async function obtenerPedidoPorCodigo(codigo) {
   return normalizarVenta(datos)
 }
 
+export function esPedidoDelUsuario(pedido, usuario) {
+  if (!pedido || !usuario) return false
+
+  const idUsuario = usuario.idUsuario ?? usuario.id
+  if (
+    pedido.idUsuario != null &&
+    idUsuario != null &&
+    String(pedido.idUsuario) !== String(idUsuario)
+  ) {
+    return false
+  }
+
+  const emailUsuario = String(usuario.email || usuario.correo || '')
+    .trim()
+    .toLowerCase()
+  const emailPedido = String(pedido.email || '')
+    .trim()
+    .toLowerCase()
+  if (emailUsuario && emailPedido && emailPedido !== emailUsuario) {
+    return false
+  }
+
+  const rutUsuario = String(usuario.rut || '')
+    .replace(/\./g, '')
+    .trim()
+    .toLowerCase()
+  const rutPedido = String(pedido.rut || '')
+    .replace(/\./g, '')
+    .trim()
+    .toLowerCase()
+  if (rutUsuario && rutPedido && rutPedido !== rutUsuario) {
+    return false
+  }
+
+  return true
+}
+
 export async function obtenerPedidosPorUsuario(idUsuario) {
   const respuesta = await realizarPeticion(Rutas.ventasPorUsuario(idUsuario), {
     method: 'GET',
@@ -185,7 +222,7 @@ export async function obtenerPedidosPorRepartidor(nombreRepartidor) {
 }
 
 export async function crearNuevoPedido(datos) {
-  const idUsuarioFinal = Number(datos.idUsuario) > 0 ? Number(datos.idUsuario) : 4
+  const idUsuarioFinal = Number(datos.idUsuario) > 0 ? Number(datos.idUsuario) : null
   const payload = {
     idUsuario: idUsuarioFinal,
     cliente: datos.cliente || 'Cliente Particular',

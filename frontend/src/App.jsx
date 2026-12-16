@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { SesionProvider } from './context/Sesion.jsx'
 import { CarritoProvider } from './context/Carrito.jsx'
 import { Layout } from './components/layouts/Layout.jsx'
-import { RutaPublica, RutaPrivada } from './components/layouts/Rutas.jsx'
+import { RutaPublica, RutaPrivada, RutaSinRoles } from './components/layouts/Rutas.jsx'
 
 import { Inicio } from './pages/Inicio.jsx'
 import { Productos } from './pages/Productos.jsx'
@@ -26,13 +26,16 @@ export function App() {
         <BrowserRouter>
           <Routes>
             <Route element={<Layout />}>
-              {/* Rutas públicas de tienda y pago */}
-              <Route path="/" element={<Inicio />} />
-              <Route path="/productos" element={<Productos />} />
-              <Route path="/creacion-pedido" element={<CreacionPedido />} />
-              <Route path="/pedido" element={<CreacionPedido />} />
-              <Route path="/pago" element={<Pago />} />
-              <Route path="/pedido-creado" element={<PedidoCreado />} />
+              {/* Rutas de tienda, carrito y pago (bloqueadas para rol repartidor) */}
+              <Route element={<RutaSinRoles rolesExcluidos={['repartidor']} />}>
+                <Route path="/" element={<Inicio />} />
+                <Route path="/productos" element={<Productos />} />
+                <Route path="/creacion-pedido" element={<CreacionPedido />} />
+                <Route path="/pedido" element={<CreacionPedido />} />
+                <Route path="/pago" element={<Pago />} />
+                <Route path="/pedido-creado" element={<PedidoCreado />} />
+                <Route path="/seguimiento/:id" element={<SeguimientoPedido />} />
+              </Route>
 
               {/* Rutas interactivas de despacho y seguimiento con mapa en tiempo real */}
               <Route element={<RutaPrivada roles={['repartidor', 'admin']} />}>
@@ -42,7 +45,6 @@ export function App() {
                 <Route path="/seguimiento" element={<SeguimientoPedido />} />
                 <Route path="/seguimiento/test" element={<TestSeguimiento />} />
               </Route>
-              <Route path="/seguimiento/:id" element={<SeguimientoPedido />} />
 
               {/* Rutas de autenticación (redirigen si ya hay sesión activa) */}
               <Route element={<RutaPublica />}>

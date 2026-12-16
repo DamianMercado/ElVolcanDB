@@ -1,6 +1,7 @@
 // Servicio de gestión de reparto, sincronización con ms-venta y navegación GPS en tiempo real
 import {
   ListarPedidosServicio,
+  esPedidoDelUsuario,
   obtenerPedidoPorId,
   obtenerPedidoPorCodigo,
   obtenerPedidosPorUsuario,
@@ -550,20 +551,30 @@ export async function cargarEntregaRealDesdeBackend(
   identificador = null,
   usuario = null
 ) {
+  const rolUsuario = String(usuario?.rol || usuario?.perfil || '').toLowerCase()
+  const esStaff = rolUsuario === 'admin' || rolUsuario === 'repartidor'
+
   if (identificador) {
     const idStr = String(identificador).replace('#', '').trim()
     const venta = /^\d+$/.test(idStr)
       ? await obtenerPedidoPorId(idStr)
       : await obtenerPedidoPorCodigo(idStr)
-    return venta ? ventaAEntrega(venta) : null
+    if (!venta) return null
+    if (usuario && !esStaff && !esPedidoDelUsuario(venta, usuario)) {
+      return null
+    }
+    return ventaAEntrega(venta)
   }
 
   const idUsuario = usuario?.idUsuario ?? usuario?.id
   if (idUsuario && /^\d+$/.test(String(idUsuario))) {
     try {
       const pedidosUsuario = await obtenerPedidosPorUsuario(idUsuario)
-      if (Array.isArray(pedidosUsuario) && pedidosUsuario.length > 0) {
-        const ordenados = [...pedidosUsuario].sort(
+      const propios = Array.isArray(pedidosUsuario)
+        ? pedidosUsuario.filter((p) => esPedidoDelUsuario(p, usuario))
+        : []
+      if (propios.length > 0) {
+        const ordenados = [...propios].sort(
           (a, b) => Number(b.id || 0) - Number(a.id || 0)
         )
         const preferido =
