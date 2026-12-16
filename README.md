@@ -1,6 +1,6 @@
 # 🌋 El Volcán — Sistema de Venta y Distribución de Gas Licuado
 
-Plataforma integral de comercio electrónico, gestión de inventario y logística de distribución con seguimiento GPS en vivo para **El Volcán**. Construida bajo una **arquitectura distribuida de microservicios con persistencia políglota** combinando **Oracle Cloud Autonomous Database (SQL / JPA / Flyway)** y **MongoDB Atlas (NoSQL / GeoJSON / TTL)** sobre **Java 17 / Spring Boot 3.4**, **Spring Cloud 2024**, **Docker Compose** y un **Frontend SPA en React 19**, con zona horaria oficial unificada en **`America/Santiago`**.
+Plataforma integral de comercio electrónico, gestión de inventario y logística de distribución con seguimiento GPS en vivo para **El Volcán**. Construida bajo una **arquitectura distribuida de microservicios con persistencia políglota** combinando **Oracle Autonomous Database (SQL / JPA / Flyway)** y **MongoDB Atlas (NoSQL / GeoJSON / TTL)** sobre **Java 17 / Spring Boot 3.4**, **Spring Cloud 2024**, **Docker Compose** y un **Frontend SPA en React 19 + Vite**, con zona horaria oficial unificada en **`America/Santiago`**.
 
 ---
 
@@ -8,11 +8,11 @@ Plataforma integral de comercio electrónico, gestión de inventario y logístic
 
 ```mermaid
 flowchart TB
-    subgraph Frontend_Layer ["Frontend (React 19 + Vite 8 + Tailwind CSS 4)"]
-        SPA["Cliente Web SPA (Render Static Site / Nginx)<br/>• Catálogo & Carrito<br/>• Seguimiento Cliente (Leaflet) y Consola Repartidor 3D (MapLibre GL)<br/>• Planificador de Rutas Óptimas & Panel Admin"]
+    subgraph Frontend_Layer ["Frontend Local (React 19 + Vite 8 + Tailwind CSS 4)"]
+        SPA["Cliente Web SPA (npm run dev · :5173)<br/>• Catálogo & Carrito<br/>• Seguimiento Cliente (Leaflet) y Consola Repartidor 3D (MapLibre GL)<br/>• Planificador de Rutas Óptimas & Panel Admin"]
     end
 
-    subgraph Gateway_Discovery ["Enrutamiento y Descubrimiento (AWS EC2 / Local)"]
+    subgraph Gateway_Discovery ["Enrutamiento y Descubrimiento (Docker Local)"]
         GW["Spring Cloud Gateway MVC<br/>:8080"]
         EUR["Eureka Service Registry<br/>:8761"]
     end
@@ -30,7 +30,7 @@ flowchart TB
     end
 
     subgraph Data_Layer ["Capa de Persistencia Políglota"]
-        ORACLE[("Oracle Cloud Autonomous DB 26ai<br/>mTLS Wallet · 3 Esquemas Dedicados")]
+        ORACLE[("Oracle Autonomous DB 26ai<br/>mTLS Wallet · 3 Esquemas Dedicados")]
         MONGO[("MongoDB Atlas<br/>el_volcan_db · TZ America/Santiago")]
     end
 
@@ -51,23 +51,18 @@ flowchart TB
 
 ## 🛠️ Tecnologías Utilizadas
 
-### 🔹 Backend & Persistencia Políglota
+### 🔹 Backend & Persistencia Políglota (Docker Compose)
 - **Java 17 & Spring Boot 3.4.0** con **Spring Boot Actuator** (`/actuator/health`) en los 8 servicios.
 - **Spring Cloud 2024.0.0**: **Netflix Eureka Server**, **Spring Cloud Gateway MVC**, **OpenFeign** y **Spring Cloud LoadBalancer**.
-- **Persistencia Relacional (Oracle Cloud ADB 26ai)**: **Spring Data JPA**, **ojdbc11 + oraclepki (mTLS Wallet)** y **Flyway** en `ms-usuario` (`ELVOLCAN_USUARIO`), `ms-inventario` (`ELVOLCAN_INVENTARIO` con `@Version`, bloqueo pesimista `FOR UPDATE` y FK real) y `ms-pago` (`ELVOLCAN_PAGO` con `NUMBER(12,2)` / `BigDecimal`).
+- **Persistencia Relacional (Oracle ADB 26ai)**: **Spring Data JPA**, **ojdbc11 + oraclepki (mTLS Wallet)** y **Flyway** en `ms-usuario` (`ELVOLCAN_USUARIO`), `ms-inventario` (`ELVOLCAN_INVENTARIO` con `@Version`, bloqueo pesimista `FOR UPDATE` y FK real) y `ms-pago` (`ELVOLCAN_PAGO` con `NUMBER(12,2)` / `BigDecimal`).
 - **Persistencia Documental (MongoDB Atlas)**: **Spring Data MongoDB** en `ms-catalogo`, `ms-venta` (pedidos embebidos, alertas en ruta e índices `2dsphere`) y `ms-auth` (sesiones JWT con índice TTL automático).
-- **Seguridad**: **JJWT 0.12.6** (tokens firmados y revocación en logout/cambio de clave), **BCrypt** (`Spring Security Crypto`) y Wallet OCI excluida de Git vía `.gitignore`.
-- **Herramientas**: **MapStruct 1.5.5**, **Lombok 1.18.34**, **Springdoc OpenAPI 2.8.0 (Swagger UI)** y **Maven Wrapper (`mvnw`)**.
+- **Seguridad**: **JJWT 0.12.6** (tokens firmados y revocación en logout/cambio de clave), **BCrypt** (`Spring Security Crypto`) y Wallet excluida de Git vía `.gitignore`.
+- **Herramientas**: **MapStruct 1.5.5**, **Lombok 1.18.34**, **Springdoc OpenAPI 2.8.0 (Swagger UI)**, **Maven Wrapper (`mvnw`)** y **Docker Compose** con contenedores Alpine en `TZ=America/Santiago`.
 
-### 🔹 Frontend Moderno (SPA)
+### 🔹 Frontend Local (React 19 + Vite)
 - **React 19 (`19.2.8`)**, **Vite 8 (`8.3.0`)**, **React Router DOM 7 (`7.18.4`)** y **Tailwind CSS 4 (`4.1.14`)**.
-- **Leaflet (`1.9.4`) + CartoDB + OSRM**: Mapas interactivos y seguimiento sincronizado en vivo con `ms-venta`.
+- **Leaflet (`1.9.4`) + MapLibre GL + CartoDB + OSRM**: Mapas interactivos y seguimiento sincronizado en vivo con `ms-venta`.
 - **Calidad y Testing**: **Vitest 5.0**, **Testing Library** y **ESLint 10** (0 errores).
-
-### 🔹 DevOps, AWS EC2 & Render
-- **Docker & Docker Compose** con contenedores Alpine configurados con `tzdata` y `TZ=America/Santiago`.
-- **Automatización en AWS EC2**: Scripts `backend/scripts/ec2-userdata-setup.sh` y `backend/scripts/ec2-autodeploy.sh` con servicio `systemd` para arranque automático al iniciar la instancia y tarea `cron` diaria a las **03:00 AM hora de Santiago de Chile** que detecta cambios en GitHub y actualiza contenedores automáticamente.
-- **Render Static Site** + **Nginx Multi-Stage Build** para el frontend.
 
 ---
 
@@ -85,41 +80,45 @@ ElVolcanDB/
 │   ├── ms-venta/                # Pedidos, seguimiento GPS en vivo y auditoría (:8085)
 │   ├── ms-pago/                 # Pagos Webpay y reembolsos (:8086)
 │   ├── mongodb/                 # Datos semilla JSON y script Atlas
-│   ├── scripts/                 # Auto-arranque EC2 (systemd) y auto-update 03:00 AM Chile (cron)
-│   ├── docker-compose.yml       # Orquestador Docker completo (TZ America/Santiago)
+│   ├── scripts/                 # Inicialización de esquemas Oracle y migración de datos
+│   ├── docker-compose.yml       # Orquestador Docker local (TZ America/Santiago)
 │   └── .env.example             # Plantilla de variables de entorno backend
 ├── frontend/
 │   ├── src/                     # SPA React 19 (components, context, pages, service, __tests__)
-│   ├── Dockerfile               # Build multi-stage Nginx
-│   ├── nginx.conf               # Reverse proxy y soporte SPA
+│   ├── vite.config.js           # Servidor de desarrollo Vite (:5173) y Vitest
 │   └── .env.example             # Plantilla VITE_API_URL y VITE_CARTO_API_KEY
-├── .gitattributes               # Normalización de saltos de línea LF para scripts Linux/EC2
+├── .gitattributes               # Normalización de saltos de línea LF para contenedores Docker
 ├── .gitignore                   # Protección de credenciales y exclusiones
 └── README.md                    # Documentación general del proyecto
 ```
 
 ---
 
-## 🚀 Puesta en Marcha Rápida
+## 🚀 Ejecución Local
 
-### Backend (Local o AWS EC2)
+### 1. Backend (Docker Compose)
 ```bash
 cd backend
-cp .env.example .env
+cp .env.example .env   # Configura MONGO_URI y credenciales ORACLE_*
+# Descomprime tu Wallet de Oracle en backend/wallet/
 docker compose up --build -d
 ```
 
-### Auto-arranque y Auto-actualización en AWS EC2 (03:00 AM Chile)
-```bash
-# En una instancia Ubuntu EC2 (o pegar en User Data al crearla):
-sudo bash backend/scripts/ec2-userdata-setup.sh
-```
-
-### Frontend (Desarrollo y Pruebas)
+### 2. Frontend (Vite)
 ```bash
 cd frontend
 npm install
+npm run dev
+```
+
+Al levantar ambos entornos:
+- **Frontend (Vite)**: `http://localhost:5173`
+- **API Gateway**: `http://localhost:8080/api/v1`
+- **Eureka Dashboard**: `http://localhost:8761`
+
+### 3. Calidad y Pruebas del Frontend
+```bash
+cd frontend
 npm run lint
 npm test
-npm run dev
 ```

@@ -1,4 +1,4 @@
-# Normalización de saltos de línea para compatibilidad Windows <-> Linux (AWS EC2 / Docker)
+# Normalización de saltos de línea para compatibilidad Windows <-> Linux (Docker)
 * text=auto
 *.sh text eol=lf
 mvnw text eol=lf

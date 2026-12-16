@@ -25,7 +25,7 @@ Cada microservicio posee su propio motor de persistencia según la naturaleza de
 
 ```mermaid
 flowchart TB
-    Frontend(["Frontend React 19 SPA (Render / Local)"])
+    Frontend(["Frontend React 19 SPA (Vite Local :5173)"])
 
     Frontend --> GW["API Gateway<br/>:8080"]
     GW <--> EUR["Eureka Server<br/>:8761"]
@@ -94,16 +94,7 @@ docker compose up --build -d
 
 ---
 
-## 6. Automatización en AWS EC2 (Auto-arranque + Auto-update 03:00 AM Chile + IP Pública Dinámica)
-
-En `backend/scripts/` se incluyen scripts para operar en AWS EC2 (Ubuntu 22.04/24.04):
-* **`backend/scripts/ec2-userdata-setup.sh`**: Configura `America/Santiago`, SWAP de 4 GB, Docker + Compose, servicio `systemd` y cron diario a las **03:00 AM Chile**.
-* **`backend/scripts/ec2-autodeploy.sh`**: Detecta nuevos commits en `origin/main`, actualiza el clon (preservando `backend/.env` y `backend/wallet/`) y reconstruye contenedores.
-* **`backend/scripts/ec2-sync-ip.sh`**: Detecta la IPv4 pública vía IMDSv2 y actualiza automáticamente `VITE_API_URL` en Render y/o DuckDNS.
-
----
-
-## 7. Pruebas Unitarias e Integración JPA/Flyway
+## 6. Pruebas Unitarias e Integración JPA/Flyway
 
 Cada microservicio incluye Maven Wrapper completo (`mvnw` / `mvnw.cmd`). Los servicios Oracle SQL incluyen pruebas `@DataJpaTest` con H2 en modo `MODE=Oracle` ejecutando las migraciones Flyway reales:
 
